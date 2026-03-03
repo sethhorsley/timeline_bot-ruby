@@ -18,7 +18,13 @@ bundle install
 
 ## 2. Configuration (Rails)
 
-Create `config/initializers/timeline_bot.rb`:
+Run the generator to create the initializer:
+
+```bash
+rails generate timeline_bot:install
+```
+
+This creates `config/initializers/timeline_bot.rb` with the following content:
 
 ```ruby
 TimelineBot.configure do |config|

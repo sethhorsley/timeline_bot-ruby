@@ -1,0 +1,62 @@
+===============================================================================
+
+  TimelineBot has been installed! 🎉
+
+===============================================================================
+
+  Next steps:
+
+  1. Set your API credentials in your environment:
+
+     export TIMELINEBOT_API_KEY="your-api-key-here"
+     export TIMELINEBOT_PROJECT_ID="your-project-id-here"
+
+     Get your credentials from: https://app.timelinebot.io/settings/api
+
+  2. (Optional) Include TimelineBot::Tracking in your base classes:
+
+     # app/controllers/application_controller.rb
+     class ApplicationController < ActionController::Base
+       include TimelineBot::Tracking
+
+       before_action :set_timeline_context
+
+       private
+
+       def set_timeline_context
+         TimelineBot.set_context(
+           request_id: request.uuid,
+           session_id: session.id,
+           user_id: current_user&.id
+         )
+       end
+     end
+
+     # app/jobs/application_job.rb
+     class ApplicationJob < ActiveJob::Base
+       include TimelineBot::Tracking
+     end
+
+  3. Start tracking events:
+
+     # Using the module directly
+     TimelineBot.track_event("user.signup", { plan: "premium" })
+
+     # Or using the Tracking mixin (after including it)
+     track_event("user.signup", { plan: "premium" })
+
+  4. View your events at: https://app.timelinebot.io
+
+===============================================================================
+
+  Configuration file created at:
+    config/initializers/timeline_bot.rb
+
+  Documentation:
+    README: https://github.com/timelinebot/timeline_bot-ruby#readme
+    Quick Start: https://github.com/timelinebot/timeline_bot-ruby/blob/main/QUICK_START.md
+    Full Docs: https://timelinebot.io/docs
+
+  Need help? support@timelinebot.io
+
+===============================================================================

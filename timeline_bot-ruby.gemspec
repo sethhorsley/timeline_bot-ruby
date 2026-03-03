@@ -18,6 +18,35 @@ Gem::Specification.new do |spec|
   spec.metadata['source_code_uri'] = 'https://github.com/timelinebot/timeline_bot-ruby'
   spec.metadata['changelog_uri'] = 'https://github.com/timelinebot/timeline_bot-ruby/blob/main/CHANGELOG.md'
 
+  # Post-install message
+  spec.post_install_message = <<~MESSAGE
+
+    ===============================================================================
+
+      Thanks for installing TimelineBot! 🎉
+
+    ===============================================================================
+
+      For Rails applications, run the generator to create an initializer:
+
+        rails generate timeline_bot:install
+
+      For non-Rails applications, configure TimelineBot manually:
+
+        TimelineBot.configure do |config|
+          config.api_key = ENV['TIMELINEBOT_API_KEY']
+          config.project_id = ENV['TIMELINEBOT_PROJECT_ID']
+        end
+
+      Get your API credentials from: https://app.timelinebot.io/settings/api
+
+      Documentation: https://github.com/timelinebot/timeline_bot-ruby#readme
+      Quick Start: https://github.com/timelinebot/timeline_bot-ruby/blob/main/QUICK_START.md
+
+    ===============================================================================
+
+  MESSAGE
+
   # Specify which files should be added to the gem when it is released.
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
   gemspec = File.basename(__FILE__)
