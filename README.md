@@ -34,7 +34,7 @@ bundle install
 Run the generator to create an initializer:
 
 ```bash
-rails generate timeline_bot:install
+rails generate timeline_bot_install
 ```
 
 This will create `config/initializers/timeline_bot.rb` with a complete configuration template and display setup instructions.

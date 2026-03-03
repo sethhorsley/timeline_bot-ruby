@@ -29,7 +29,7 @@ Gem::Specification.new do |spec|
 
       For Rails applications, run the generator to create an initializer:
 
-        rails generate timeline_bot:install
+        rails generate timeline_bot_install
 
       For non-Rails applications, configure TimelineBot manually:
 
