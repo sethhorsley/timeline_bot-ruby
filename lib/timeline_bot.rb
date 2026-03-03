@@ -195,10 +195,51 @@ module TimelineBot
     private
 
     def enqueue(event)
+      # Merge provider context
+      if configuration.provider_instance
+        provider_context = configuration.provider_instance.extract_context
+        merge_provider_context!(event, provider_context)
+      end
+
+      # Call before_send callback
+      if configuration.before_send
+        result = configuration.before_send.call(event)
+        return if result == false || result.nil?
+      end
+
+      # Call provider before_event
+      return if configuration.provider_instance && !configuration.provider_instance.before_event(event)
+
+      # Send the event
       if configuration.async?
         buffer.push(event)
       else
-        client.send_event(event)
+        send_event_with_callback(event)
+      end
+    end
+
+    def send_event_with_callback(event)
+      result = client.send_event(event)
+
+      # Call provider after_event
+      configuration.provider_instance.after_event(event) if result && configuration.provider_instance
+
+      result
+    end
+
+    def merge_provider_context!(event, provider_context)
+      return if provider_context.empty?
+
+      case event[:type]
+      when :log
+        event[:payload][:log][:metadata] ||= {}
+        event[:payload][:log][:metadata].merge!(provider_context)
+      when :error
+        event[:payload][:error][:context] ||= {}
+        event[:payload][:error][:context].merge!(provider_context)
+      when :event
+        event[:payload][:event][:properties] ||= {}
+        event[:payload][:event][:properties].merge!(provider_context)
       end
     end
 

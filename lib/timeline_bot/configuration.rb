@@ -47,6 +47,15 @@ module TimelineBot
     # @return [Hash] Additional default metadata to include with all events
     attr_accessor :default_metadata
 
+    # @return [Symbol, nil] Provider integration (:honeybadger, :appsignal, :sentry)
+    attr_accessor :provider
+
+    # @return [Hash] Provider-specific configuration
+    attr_accessor :provider_config
+
+    # @return [Proc, nil] Before send callback
+    attr_accessor :before_send
+
     # Initialize a new Configuration with default values.
     def initialize
       @api_key = nil
@@ -61,6 +70,9 @@ module TimelineBot
       @auto_track_errors = true
       @auto_track_requests = true
       @default_metadata = {}
+      @provider = nil
+      @provider_config = {}
+      @before_send = nil
     end
 
     # Check if TimelineBot is enabled and properly configured.
@@ -115,6 +127,26 @@ module TimelineBot
       raise ConfigurationError, 'project_id is required' if @enabled && !project_id
       raise ConfigurationError, 'buffer_size must be positive' if buffer_size <= 0
       raise ConfigurationError, 'flush_interval must be positive' if flush_interval <= 0
+
+      return unless @provider && !%i[honeybadger appsignal sentry].include?(@provider)
+
+      raise ConfigurationError, "Invalid provider: #{@provider}. Must be :honeybadger, :appsignal, or :sentry"
+    end
+
+    # Get the provider instance.
+    #
+    # @return [Providers::Base, nil]
+    def provider_instance
+      return nil unless @provider
+
+      @provider_instance ||= begin
+        require_relative "providers/#{@provider}"
+        provider_class = Providers.const_get(@provider.to_s.capitalize)
+        provider_class.new(@provider_config)
+      rescue LoadError, NameError => e
+        warn "TimelineBot: Failed to load provider #{@provider}: #{e.message}"
+        nil
+      end
     end
   end
 end

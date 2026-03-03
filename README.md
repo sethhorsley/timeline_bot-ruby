@@ -254,6 +254,100 @@ When `auto_track_requests` is enabled, the middleware:
 - Automatically clears context after each request
 - Works with Devise, Warden, and other authentication systems
 
+## Provider Integration
+
+TimelineBot can integrate with existing observability tools like Honeybadger, AppSignal, or Sentry. This allows you to:
+
+- Sync context and user information between tools
+- Apply the same filters and before-send hooks
+- Optionally forward events to both TimelineBot and your existing tool
+- Use similar configuration patterns
+
+### Honeybadger Integration
+
+```ruby
+TimelineBot.configure do |config|
+  config.api_key = ENV['TIMELINEBOT_API_KEY']
+  config.project_id = ENV['TIMELINEBOT_PROJECT_ID']
+  
+  # Enable Honeybadger integration
+  config.provider = :honeybadger
+  config.provider_config = {
+    sync_context: true,           # Sync Honeybadger.context
+    sync_user: true,              # Sync user info
+    forward_to_honeybadger: false # Also send to Honeybadger
+  }
+  
+  # Use Honeybadger-style filtering
+  config.before_send = proc do |event|
+    if event[:type] == :error && 
+       event.dig(:payload, :error, :error_message)&.include?('[Wafris]')
+      false # Skip this event
+    else
+      true
+    end
+  end
+  
+  config.default_metadata = {
+    revision: ENV['HEROKU_SLUG_COMMIT']
+  }
+end
+```
+
+### AppSignal Integration
+
+```ruby
+TimelineBot.configure do |config|
+  config.api_key = ENV['TIMELINEBOT_API_KEY']
+  config.project_id = ENV['TIMELINEBOT_PROJECT_ID']
+  
+  # Enable AppSignal integration
+  config.provider = :appsignal
+  config.provider_config = {
+    sync_context: true,         # Sync AppSignal transaction context
+    sync_tags: true,            # Sync tags
+    forward_to_appsignal: false # Also send to AppSignal
+  }
+  
+  config.enabled = Rails.env.production? || Rails.env.staging?
+  
+  config.default_metadata = {
+    app_name: 'MyApp',
+    environment: Rails.env.to_s
+  }
+end
+```
+
+### Sentry Integration
+
+```ruby
+TimelineBot.configure do |config|
+  config.api_key = ENV['TIMELINEBOT_API_KEY']
+  config.project_id = ENV['TIMELINEBOT_PROJECT_ID']
+  
+  # Enable Sentry integration
+  config.provider = :sentry
+  config.provider_config = {
+    sync_context: true,      # Sync Sentry scope context
+    sync_user: true,         # Sync user info
+    add_breadcrumbs: true,   # Add TimelineBot events as breadcrumbs
+    forward_to_sentry: false # Also send to Sentry
+  }
+  
+  # Sync user context from Sentry
+  config.before_send = proc do |event|
+    if defined?(Sentry) && Sentry.get_current_scope&.user
+      user = Sentry.get_current_scope.user
+      TimelineBot.set_context(
+        user_id: user[:id],
+        user_email: user[:email]
+      )
+    end
+    true
+  end
+end
+```
+
 ## Configuration Options
 
 ### Core Configuration
